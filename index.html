@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'self' https://*.firebaseio.com https://*.firebasedatabase.app http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Tweespan</title>
+<meta name="description" content="Gedeelde agenda en huishoudelijke taken voor een koppel.">
+<meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1626" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tweespan">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header id="top"></header>
+<main id="scherm" tabindex="-1"></main>
+<nav id="nav" aria-label="Hoofdmenu"></nav>
+<div id="melding" role="status" aria-live="polite"></div>
+<noscript>Tweespan heeft JavaScript nodig.</noscript>
+<script src="core.js"></script>
+<script src="sync.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
