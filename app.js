@@ -21,6 +21,7 @@
     dag: "M5 5h14v15H5zM5 10h14M9 3v4M15 3v4M9 15l2 2 4-4", maand: "M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M9.3 10v10M14.7 10v10M4 15h16",
     taken: "M4 6l1.5 1.5L8 5M4 12.5L5.5 14 8 11.5M4 19l1.5 1.5L8 18M12 6.5h8M12 13h8M12 19.5h8", plus: "M12 5v14M5 12h14", vink: "M5 12.5l4.5 4.5L19 7.5",
     links: "M14.5 5l-7 7 7 7", rechts: "M9.5 5l7 7-7 7", kruis: "M6 6l12 12M18 6L6 18",
+    installeer: "M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14", deel: "M12 15V3.5M8 7l4-4 4 4M8 10.5H5.5v10h13v-10H16",
     regel: "M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5",
   };
   const ic = n => h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" }, h("path", { d: PAD[n] }));
@@ -108,6 +109,7 @@
     const st = standTekst();
     $("#top").replaceChildren(...[h("h1", {}, "Tweespan"),
       st && h("button", { class: "stand " + st[0], onclick: instellingen, "aria-label": "Synchronisatie: " + st[1] }, h("i"), h("span", {}, st[1])),
+      kanInstalleren() && h("button", { class: "installeer" + (st ? " smal" : ""), "aria-label": "Installeren", onclick: installeer }, ic("installeer"), h("span", {}, "Installeren")),
       h("button", { class: "icoon", "aria-label": "Instellingen", onclick: instellingen }, ic("regel"))].filter(Boolean));
   }
   function nav() {
@@ -374,6 +376,32 @@
   }
   const appAdres = () => location.href.split(/[?#]/)[0];
   const los = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+
+  /* ---------- installeren ---------- */
+  /* Chrome en Edge geven een installatievenster dat wij mogen openen; op de iPhone kan dat niet en tonen we de stappen. */
+  let installVraag = null, geinstalleerd = false;
+  const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/.test(navigator.userAgent);
+  const kanInstalleren = () => !los() && !geinstalleerd && /^https?:$/.test(location.protocol) && (!!installVraag || isApple || isAndroid);
+  const installKnoppen = () => document.querySelectorAll(".installeer-knop").forEach(k => { k.hidden = !kanInstalleren(); });
+  const installKnop = () => h("button", { class: "knop installeer-knop", type: "button", hidden: !kanInstalleren(), onclick: installeer }, "Installeren op dit toestel");
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); installVraag = e; kop(); installKnoppen(); });
+  addEventListener("appinstalled", () => { geinstalleerd = true; installVraag = null; kop(); installKnoppen(); meld("Tweespan is geïnstalleerd. Open ze via het icoon."); });
+  async function installeer() {
+    if (installVraag) {
+      const v = installVraag; installVraag = null; // elk venster kan maar één keer geopend worden
+      try { await v.prompt(); await v.userChoice; } catch (e) { /* geweigerd door de browser: de knop toont daarna de stappen */ }
+      kop(); installKnoppen(); return;
+    }
+    const stap = (...t) => h("li", {}, ...t), b = t => h("b", {}, t);
+    const d = venster("Installeren", h("div", { class: "inhoud" },
+      h("p", {}, "Zo komt Tweespan als app op je beginscherm."),
+      h("ol", { class: "stappen" }, isApple
+        ? [stap("Tik in Safari op de deelknop ", h("span", { class: "deel" }, ic("deel")), ". Zie je die niet, tik dan eerst op ", b("•••"), "."), stap("Scrol naar beneden en kies ", b("Zet op beginscherm"), "."), stap("Tik op ", b("Voeg toe"), "."), stap("Open Tweespan voortaan via het nieuwe icoon.")]
+        : [stap("Tik in Chrome rechtsboven op het menu ", b("⋮"), "."), stap("Kies ", b("App installeren"), " of ", b("Toevoegen aan startscherm"), "."), stap("Open Tweespan voortaan via het nieuwe icoon.")]),
+      isApple && h("p", { class: "uitleg" }, S.me ? "De app op je beginscherm begint leeg. Koppel ze met jullie code, of zet een back-up terug via Instellingen." : "Vul jullie namen pas daarna in: de app op je beginscherm bewaart haar gegevens apart van Safari."),
+      h("div", { class: "stapel" }, h("button", { class: "knop hoofd", onclick: () => d.close() }, "Begrepen"))));
+  }
   async function bezig(knop, fn) { const t = knop.textContent; knop.disabled = true; knop.textContent = "Even controleren…"; try { await fn(); } finally { knop.disabled = false; knop.textContent = t; } }
 
   function koppelen() {
@@ -414,7 +442,7 @@
       store = new C.Store({ by: store.by }); S = { me: null, link, cursor: 0, tip: false }; bewaar(); startSync(); teken();
       document.querySelectorAll("dialog").forEach(x => x.close());
     }) }, "Koppelen");
-    venster("Koppelcode invoeren", h("div", { class: "inhoud" }, begin && !los() && h("div", { class: "tip" }, h("b", {}, "Gebruik je een gsm?"), h("p", {}, "Zet de app eerst op je beginscherm (iPhone: deelknop, Zet op beginscherm; Android: menu ⋮, App installeren). Open ze daar en plak de code."), h("div", { class: "knoppen" }, h("button", { class: "knop", onclick: () => kopieer(begin) }, "Code kopiëren"))),
+    venster("Koppelcode invoeren", h("div", { class: "inhoud" }, begin && !los() && h("div", { class: "tip" }, h("b", {}, "Gebruik je een gsm?"), h("p", {}, "Installeer de app eerst. Kopieer daarna de code, open Tweespan via het nieuwe icoon en plak ze daar."), h("div", { class: "knoppen" }, installKnop(), h("button", { class: "knop", onclick: () => kopieer(begin) }, "Code kopiëren"))),
       veld("Plak het bericht of de code", t), mis, h("div", { class: "stapel" }, knop)));
   }
   let kiesOpen = false;
@@ -435,7 +463,7 @@
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     } }, vennTekening(), h("h2", {}, "Tweespan"), h("p", { class: "uitleg" }, "Jullie afspraken en het huishouden op één plek. Wat groen is, doen jullie samen."),
       h("div", { class: "twee" }, veld("Jouw naam", a), veld("Naam partner", b)), mis,
-      h("div", { class: "stapel" }, h("button", { class: "knop hoofd", type: "submit" }, "Beginnen"), h("button", { class: "knop", type: "button", onclick: () => codeInvoeren() }, "Ik heb een koppelcode"))), { vol: true, vast: true });
+      h("div", { class: "stapel" }, h("button", { class: "knop hoofd", type: "submit" }, "Beginnen"), h("button", { class: "knop", type: "button", onclick: () => codeInvoeren() }, "Ik heb een koppelcode"), installKnop())), { vol: true, vast: true });
   }
   function exporteer() {
     const url = URL.createObjectURL(new Blob([JSON.stringify({ app: "tweespan", versie: 1, recs: store.recs }, null, 1)], { type: "application/json" }));
@@ -455,6 +483,7 @@
     const nm = w => h("input", { maxlength: 20, value: n[w], autocomplete: "off", onchange: e => { const t = e.target.value.trim(); if (!t) { e.target.value = store.namen()[w]; return; } doe(() => store.zet("cfg", "cfg", Object.assign({}, store.namen(), { [w]: t }))); d.querySelector(`[name=me][value=${w}] + span`).textContent = t; meld("Naam bewaard"); } });
     const bestand = h("input", { type: "file", accept: ".json,application/json", hidden: true, onchange: e => { const f = e.target.files[0]; e.target.value = ""; if (f) importeer(f); } });
     const d = venster("Instellingen", h("div", { class: "inhoud" },
+      kanInstalleren() && [h("h3", {}, "App"), h("div", { class: "knoppen" }, installKnop())],
       h("h3", {}, "Jullie"), h("div", { class: "twee" }, veld("Blauw", nm("a")), veld("Geel", nm("b"))),
       keuze("Dit toestel is van", "me", [["a", n.a, "a"], ["b", n.b, "b"]], S.me, e => { S.me = e.target.value; bewaar(); teken(); }),
       h("h3", {}, "Delen"),

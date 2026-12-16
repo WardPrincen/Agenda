@@ -31,6 +31,10 @@ svg { display: block; }
 #top h1 { flex: 1; min-width: 0; font-size: 1.0625rem; font-weight: 700; }
 .icoon { min-width: 44px; min-height: 44px; display: grid; place-items: center; border-radius: 12px; }
 .icoon svg { width: 24px; height: 24px; }
+.installeer { min-height: 44px; padding: 0 10px; display: flex; align-items: center; gap: 6px; font-size: .9375rem; font-weight: 650; border-radius: 12px; }
+.installeer svg { width: 22px; height: 22px; }
+@media (max-width: 480px) { .installeer.smal { min-width: 44px; justify-content: center; } .installeer.smal span { display: none; } }
+.deel { display: inline-block; vertical-align: -4px; } .deel svg { width: 22px; height: 22px; }
 .stand { min-height: 44px; padding: 0 10px; display: flex; align-items: center; gap: 7px; color: var(--zacht); font-size: .875rem; }
 .stand i { width: 9px; height: 9px; border-radius: 50%; background: var(--ab); flex: none; }
 .stand.offline i, .stand.verbinden i { background: none; border: 2px solid var(--zacht); }

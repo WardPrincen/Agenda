@@ -1,6 +1,6 @@
 /* Service worker van Tweespan: bewaart de app op de gsm, zodat ze ook zonder internet opent.
    VERSIE wordt ingevuld door tools/versie.py; voer dat uit na elke aanpassing aan de app. */
-const VERSIE = "tweespan-2444ba0b185d";
+const VERSIE = "tweespan-a3fb51569984";
 const BESTANDEN = ["./", "./app.css", "./core.js", "./sync.js", "./app.js", "./manifest.webmanifest", "./fonts/schibsted-grotesk.woff2",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 
